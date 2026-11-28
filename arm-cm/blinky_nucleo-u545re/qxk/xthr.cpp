@@ -1,7 +1,7 @@
 //============================================================================
 // "Blinky" example
 //
-// Copyright (C) 2005-2026 Quantum Leaps, LLC. All rights reserved.
+// Copyright (C) 2005 Quantum Leaps, LLC. All rights reserved.
 //
 //                    Q u a n t u m  L e a P s
 //                    ------------------------
@@ -45,7 +45,7 @@
 //----------------------------------------------------------------------------
 // unnamed namespace for local definitions with internal linkage
 namespace {
-Q_DEFINE_THIS_FILE
+//Q_DEFINE_THIS_FILE
 }
 
 //----------------------------------------------------------------------------
@@ -79,6 +79,8 @@ XThr::XThr()
 
 //............................................................................
 void XThr::run(QP::QXThread * const thr) {
+    Q_UNUSED_PAR(thr);
+
     // QS software tracing instrumentation (active only when Q_SPY is defined)
     QS_OBJ_DICTIONARY(XT_thr);
 

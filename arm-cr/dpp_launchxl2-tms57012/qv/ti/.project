@@ -75,5 +75,10 @@
 			<type>1</type>
 			<locationURI>PARENT-2-PROJECT_LOC/table.cpp</locationURI>
 		</link>
+		<link>
+			<name>qv_port.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-5-PROJECT_LOC/ports/arm-cr/qv/ti/qv_port.cpp</locationURI>
+		</link>
 	</linkedResources>
 </projectDescription>

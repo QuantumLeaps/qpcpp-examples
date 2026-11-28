@@ -1,7 +1,7 @@
 //============================================================================
 // Product: "DPP" on LAUCHXL2-TMS570LS12 board, QV kernel
 //
-// Copyright (C) 2005-2026 Quantum Leaps, LLC. All rights reserved.
+// Copyright (C) 2005 Quantum Leaps, LLC. All rights reserved.
 //
 //                    Q u a n t u m  L e a P s
 //                    ------------------------
@@ -106,13 +106,11 @@ void assert_failed(char const * const module, int_t const id) {
     Q_onError(module, id);
 }
 
-// ISRs used in this project ===============================================
-// The QV kernel can use the standard interrupt implementation generated
-// by the HALCoGen. Here the RTI COMPARE0 is handled in a "notification"
-// function called from rtiCompare0Interrupt() in the rti.c module.
-//
-void rtiNotification(uint32 notification) {
-
+// ISRs used in the application ==============================================
+// NOTE: the IRQ-type ISRs are plain functions, called from the QP IRQ
+// dispatcher QF_IRQ_Handler() (QV port), see NOTE4
+void rtiCompare0(void); // prototype
+void rtiCompare0(void) {
     rtiREG1->INTFLAG = 1U;    // clear the interrutp source
     QP::QTimeEvt::TICK_X(0U, &l_rtiCompare0); // time events at rate 0
 
@@ -307,6 +305,10 @@ void QF::onStartup() {
     rtiEnableNotification(rtiNOTIFICATION_COMPARE0);
     rtiStartCounter(rtiCOUNTER_BLOCK0);
 
+    VIM_RAM[2 + 1] = (t_isrFuncPTR)&rtiCompare0; // install the IRQ, NOTE4
+    vimREG->FIRQPR0 &= ~(1U << 2U);   // designate interrupt as IRQ, NOTE0
+    vimREG->REQMASKSET0 = (1U << 2U); // enable RTI interrupt
+
     QF_INT_ENABLE_ALL(); // enable all interrupts (IRQ and FIQ)
 }
 //............................................................................
@@ -424,3 +426,11 @@ void QS::onCommand(std::uint8_t cmdId, std::uint32_t param1,
 // of the LED is proportional to the frequency of invcations of the idle loop.
 // Please note that the LED is toggled with interrupts locked, so no interrupt
 // execution time contributes to the brightness of the User LED.
+//
+// NOTE4:
+// All IRQ-type interrupts go through the QP IRQ dispatcher QF_IRQ_Handler()
+// in the QP port (the IRQ exception vector in sys_intvecs.asm is
+// "b QF_IRQ_Handler"). The dispatcher reads the active VIM channel and calls
+// the ISR registered for it in the VIM RAM, which must be a plain function
+// (no "interrupt" pragma or keyword). Therefore, the HALCoGen IRQ handlers
+// (such as rtiCompare0Interrupt() in rti.c) must not be used for IRQ channels.

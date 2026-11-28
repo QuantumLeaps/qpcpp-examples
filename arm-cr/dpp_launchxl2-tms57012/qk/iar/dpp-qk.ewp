@@ -3318,6 +3318,9 @@
     <group>
         <name>QP</name>
         <file>
+            <name>$PROJ_DIR$\..\..\..\..\..\ports\arm-cr\qk\iar\qk_port.cpp</name>
+        </file>
+        <file>
             <name>$PROJ_DIR$\..\..\..\..\..\src\qf\qep_hsm.cpp</name>
         </file>
         <file>
